@@ -1,0 +1,8 @@
+channel,event_id,email,last_name,company,subject
+email,e01,mira@example.test,Rao,Harbour Demo Travel,Quote for eight seats to Dubai
+whatsapp,w17,MIRA@example.test,Rao,Harbour Demo Travel,Can the group return one day later?
+whatsapp,w17,MIRA@example.test,Rao,Harbour Demo Travel,Can the group return one day later?
+instagram,i04,,Das,Palm Demo Tours,Request a fare callback
+facebook,f03,lee@example.test,Lee,Palm Demo Tours,Agency fare enquiry
+email,e05,desk@example.test,Ali,Cedar Demo Travel,Group fare request
+email,e06,desk@example.test,Das,Maple Demo Travel,Corporate rate enquiry
