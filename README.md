@@ -4,6 +4,30 @@ A customer messages a travel agency on Facebook to ask for two seats from Dubai 
 
 I built this portfolio example around the travel and customer communication workflows I worked on at Benzy Infotech for Akbar Travels India. It uses invented fares and customers. A booking reference beginning with `DEMO-` is a local simulation. Airline inventory, payment, ticket issuance and outbound replies are outside the demo.
 
+## Desktop walkthroughs
+
+These recordings show the local applications running with fictional data. Each screenshot pair shows the workspace before and after an action.
+
+### Ticket booking desk
+
+[![Screenshot of Ticket booking desk](media/booking-result.png)](media/booking-result.png)
+
+[Watch the narrated MP4](https://raw.githubusercontent.com/dinusugathan/CRM/main/media/booking.mp4) · [Starting screen](media/booking-start.png) · [Result screen](media/booking-result.png)
+
+### Zoho intake review
+
+[![Screenshot of Zoho intake review](media/zoho-result.png)](media/zoho-result.png)
+
+[Watch the narrated MP4](https://raw.githubusercontent.com/dinusugathan/CRM/main/media/zoho.mp4) · [Starting screen](media/zoho-start.png) · [Result screen](media/zoho-result.png)
+
+To run the desktop interface, install PyQt5 in your Python environment and launch it from this directory. Each window starts with a fresh sample session.
+
+```sh
+python -m pip install PyQt5
+python booking_desktop.py
+python zoho_desktop.py
+```
+
 ## Try it in one minute
 
 Python 3.9+ with SQLite. From the repository root:
