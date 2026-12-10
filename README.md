@@ -1,33 +1,46 @@
-# Zoho CRM | Travel agency enquiry intake
+# Travel booking desk | Facebook Messenger, Gmail and Zoho CRM
 
-An agency asks for a group fare by email. Later the same contact asks on WhatsApp whether the group can return a day later. The sales rep needs one lead, both enquiries and the right channel for each reply. If WhatsApp delivers its event twice, the rep still needs just one follow-up for that message.
+A customer messages a travel agency on Facebook to ask for two seats from Dubai to Kochi. Another emails about Delhi with flexible dates. This Python demo collects both enquiries into a SQLite queue. A desk agent reviews the original message, enters the agreed itinerary, quotes a fictional fare in AED and confirms a simulated booking.
 
-My work at Benzy Infotech for Akbar Travels India included Zoho CRM and customer communication workflows. I put together this independent Python example to show how I would handle that handoff for a B2B travel desk. All names, messages and agency records in the example are fictional.
+I built this portfolio example around the travel and customer communication workflows I worked on at Benzy Infotech for Akbar Travels India. It uses invented fares and customers. A booking reference beginning with `DEMO-` is a local simulation. Airline inventory, payment, ticket issuance and outbound replies are outside the demo.
 
-## Try the case
+## Try it in one minute
 
-With Python 3.9 or later, run these commands from the repository root. The preview runs locally without a Zoho account or third-party packages.
+Python 3.9+ with SQLite. From the repository root:
 
 ```sh
-python intake.py enquiries.csv
+python booking.py demo
 python -m unittest -v
 ```
 
-The seven input rows produce **two lead records, three enquiries, one duplicate delivery and three items for review**. Find Mira in the JSON output. Her email and WhatsApp enquiries point to the same normalized email, and each retains its original reply channel. The Instagram enquiry needs a confirmed email. Two other enquiries share a desk mailbox but name different agencies, so both go to review.
+The demo feeds provider-shaped sample messages through both adapters. A repeated Messenger delivery produces one enquiry. The demo agent quotes two DXB–COK seats at AED 540 each and confirms one AED 1,080 booking. The Gmail enquiry stays open for clarification. Each demo run uses a fresh in-memory database.
 
-## Zoho field mapping
+To work the queue yourself, run the following in a new demo database. Substitute the enquiry ID printed by `seed` and your preferred future departure date.
 
-| Source | Destination | Decision |
+```sh
+python booking.py seed
+python booking.py queue
+python booking.py quote 1 DXB COK 2099-06-20 2
+python booking.py confirm 1
+```
+
+Fictional one-way fares per seat are DXB–COK 540 AED, COK–DXB 610 AED and DXB–DEL 680 AED. The desk supports one to nine travellers. An agent can revise a quote until confirmation. Repeating confirmation returns the same booking reference.
+
+## Collect enquiries through the APIs
+
+| Source | Setup | What gets collected |
 | --- | --- | --- |
-| Confirmed contact email | Leads.Email | Normalize spaces and case and use Email as the duplicate-check field. The fixture assumes supplied emails have already been confirmed. |
-| Contact surname and agency | Leads.Last_Name and Leads.Company | Hold incomplete identities and conflicting agency or contact names for review. |
-| Channel and provider event ID | Local enquiry record | Recognize an exact replay within the batch. A new message from the same lead remains a separate enquiry. |
-| Enquiry subject | Local enquiry record | Preserve each request without overwriting the lead with the latest message. |
+| Facebook Page Messenger | Configure the Messenger webhook below | Incoming text, Page ID, Page-scoped sender ID and provider message ID |
+| Gmail | Enable the Gmail API and label selected incoming messages | From, subject, plain-text body, mailbox, Gmail message ID and thread ID |
 
-The `lead_upsert` section previews a request body for `POST /crm/v8/Leads/upsert`. Zoho can also check custom unique fields configured in an organization. The other output sections belong to the local routing example. [Zoho CRM v8 upsert reference](https://www.zoho.com/crm/developer/docs/api/v8/upsert-records.html)
+**Messenger.** Configure a Meta app for your Facebook Page, subscribe the Page to the app's `messages` webhook field, and complete any access requirements for your intended users. Set `META_PAGE_ID`, `META_APP_SECRET` and a private `META_VERIFY_TOKEN` in your environment. Run `python booking.py meta-serve`. For developer testing, forward a public HTTPS callback ending in `/meta` to the local listener at `127.0.0.1:8080/meta`. Use the same verify token in Meta's callback setup. The receiver handles the verification challenge and checks POST signatures before storing incoming text. Echoes and attachments are skipped. [Meta Page webhook setup](https://developers.facebook.com/docs/graph-api/webhooks/getting-started/webhooks-for-pages) · [Signature verification](https://developers.facebook.com/docs/graph-api/webhooks/getting-started)
 
-## Scope
+**Gmail.** Use a test mailbox, enable the Gmail API in a Google Cloud project, and obtain a user OAuth access token with the `https://www.googleapis.com/auth/gmail.readonly` scope. Set `GMAIL_ACCESS_TOKEN` in the environment. Create the Gmail label `travel-enquiries` and apply it to incoming test messages. Run `python booking.py gmail-sync`, then `python booking.py queue`. Each sync pages through the labelled messages and fetches new ones. Run it again to collect later arrivals. Supply a fresh token after expiry. HTML-only messages retain the subject for manual review. [Gmail message listing](https://developers.google.com/workspace/gmail/api/guides/list-messages) · [Message retrieval](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get)
 
-The example makes no network calls. Replay detection lasts for one CSV run. A live integration would need persistent delivery IDs, provider conversation IDs for replies, organization-specific field mapping, OAuth and handling for each Zoho response. A sales enquiry alone supplies no marketing consent.
+Run all commands from the same directory or pass the same `--db PATH` before the subcommand. The local database contains message text and sender identifiers. Use fictional messages for public walkthroughs. The queue keeps one enquiry per provider message, retains its conversation ID and leaves cross-channel identity matching to the operator.
 
-[Sample enquiries](enquiries.csv) · [Mapping and routing code](intake.py) · [Behaviour tests](test_intake.py)
+## Zoho CRM example
+
+The original [Zoho Leads intake walkthrough](zoho-intake.md) remains available with its own fictional CSV. It shows email-based lead matching, conflicting agency identities and an upsert payload preview. Booking records stay in the local desk database.
+
+[Booking logic](booking.py) · [Channel adapters](channels.py) · [Booking and adapter tests](test_booking.py)
